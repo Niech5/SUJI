@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>新思想速记 · 随时记忆</title>
+<style>
+:root{
+  --red:#c0392b; --red-deep:#a93226; --red-dark:#8e2a20;
+  --gold:#d4a017; --gold-light:#f3e5c0;
+  --bg:#faf7f2; --card:#ffffff; --ink:#2c2420; --ink-2:#6b5f57;
+  --line:#e8e0d5; --ok:#2e7d32; --vague:#e67e22; --bad:#c0392b;
+  --radius:14px;
+  --shadow:0 2px 10px rgba(60,40,30,.08);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--ink);line-height:1.65;
+}
+button{font-family:inherit;border:none;background:none;cursor:pointer;color:inherit}
+::selection{background:#f5d5d0}
+
+/* ---------- header ---------- */
+.topbar{
+  position:sticky;top:0;z-index:50;background:rgba(250,247,242,.92);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+  padding:10px 16px;display:flex;align-items:center;gap:10px;
+}
+.seal{
+  width:40px;height:40px;border-radius:8px;background:var(--red);color:#fff;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;letter-spacing:1px;line-height:1.15;
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.35);
+  flex:none;
+}
+.brand{flex:1;min-width:0}
+.brand h1{font-size:17px;font-weight:700;letter-spacing:.5px}
+.brand small{display:block;font-size:11px;color:var(--ink-2)}
+.iconbtn{
+  width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  font-size:19px;color:var(--ink-2);flex:none;
+}
+.iconbtn:active{background:#eee}
+
+/* ---------- home ---------- */
+.view{display:none;max-width:860px;margin:0 auto;padding:16px}
+.view.active{display:block}
+.statbar{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px;
+}
+.stat{
+  background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:14px 10px;text-align:center;border:1px solid var(--line);
+  cursor:pointer;transition:box-shadow .15s,border-color .15s;
+}
+.stat.on{border-color:var(--red);box-shadow:0 0 0 2px rgba(192,57,43,.15)}
+.stat:active{transform:scale(.98)}
+.stat b{display:block;font-size:22px;color:var(--red)}
+.stat.ok b{color:var(--ok)}
+.stat.warn b{color:var(--vague)}
+.stat span{font-size:12px;color:var(--ink-2)}
+
+.modebar{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.chip{
+  padding:8px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);
+  font-size:13px;color:var(--ink-2);box-shadow:var(--shadow);
+}
+.chip.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+.modebar .spacer{flex:1}
+
+.chapters{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.chap{
+  background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);
+  border:1px solid var(--line);padding:16px 16px 14px;position:relative;
+  transition:transform .15s;
+}
+.chap:active{transform:scale(.98)}
+.chap .no{
+  position:absolute;top:12px;right:14px;font-size:26px;font-weight:800;color:#f0e6da;
+  font-family:Georgia,serif;
+}
+.chap h3{font-size:14.5px;margin-bottom:8px;padding-right:34px;position:relative;z-index:1}
+.chap .meta{font-size:12px;color:var(--ink-2);display:flex;justify-content:space-between;margin-bottom:8px}
+.bar{height:6px;border-radius:3px;background:#f0e9e0;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--red),#e74c3c);border-radius:3px;transition:width .4s}
+.chap .ops{display:flex;gap:8px;margin-top:12px}
+.chap .ops button{
+  flex:1;padding:7px 0;border-radius:9px;font-size:13px;font-weight:600;
+  background:#fdf3f0;color:var(--red);
+}
+.chap .ops button.ghost{background:#f6f2ec;color:var(--ink-2)}
+.chap.done .bar i{background:linear-gradient(90deg,#4caf50,#66bb6a)}
+
+/* ---------- study ---------- */
+.studyhead{
+  display:flex;align-items:center;gap:10px;margin-bottom:14px;
+}
+.studyhead .info{flex:1;min-width:0}
+.studyhead .info .t{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.studyhead .info .c{font-size:12px;color:var(--ink-2)}
+.pager{font-size:13px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.flipwrap{perspective:1200px;margin:6px 0 14px}
+.fcard{
+  position:relative;width:100%;min-height:300px;transform-style:preserve-3d;
+  transition:transform .5s cubic-bezier(.4,.2,.2,1);
+}
+.fcard.flipped{transform:rotateY(180deg)}
+.face{
+  position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border-radius:var(--radius);border:1px solid var(--line);box-shadow:var(--shadow);
+  background:var(--card);display:flex;flex-direction:column;
+}
+.face.back{transform:rotateY(180deg)}
+.face .tag{
+  margin:16px 16px 0;align-self:flex-start;padding:3px 10px;border-radius:999px;
+  font-size:11px;font-weight:600;letter-spacing:1px;
+}
+.tag.hat{background:#fdf0ec;color:var(--red)}
+.tag.multi{background:#eef3fb;color:#3b5998}
+.face .body{
+  flex:1;display:flex;align-items:center;justify-content:center;padding:20px 22px 10px;text-align:center;
+}
+.face .body .q{font-size:18px;font-weight:600;line-height:1.7;word-break:break-word}
+.face .body .a{font-size:16.5px;line-height:1.9;text-align:left;width:100%}
+.face .body .a li{margin:6px 0 6px 20px}
+.face .body .a.long{font-size:15px}
+.face .foot{
+  padding:0 16px 14px;text-align:center;font-size:12px;color:var(--ink-2);
+  display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.answer-list{list-style:none;counter-reset:it}
+.answer-list li{counter-increment:it;position:relative;padding-left:34px}
+.answer-list li::before{
+  content:counter(it);position:absolute;left:0;top:2px;width:22px;height:22px;border-radius:6px;
+  background:#fdf0ec;color:var(--red);font-size:12px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+}
+.answer-list li:empty{display:none}
+.studyops{display:flex;gap:10px}
+.studyops button{
+  flex:1;padding:13px 0;border-radius:12px;font-size:15px;font-weight:600;
+  box-shadow:var(--shadow);border:1px solid var(--line);background:var(--card);
+}
+.studyops .flipbtn{background:var(--red);color:#fff;border:none}
+.studyops .flipbtn:disabled{opacity:.5}
+.rates{display:none;gap:10px;margin-top:10px}
+.rates.show{display:flex}
+.rates button{flex:1;padding:12px 0;border-radius:12px;font-weight:700;font-size:14px;color:#fff;box-shadow:var(--shadow)}
+.rates .r1{background:var(--ok)}
+.rates .r2{background:var(--vague)}
+.rates .r3{background:var(--bad)}
+.hint{margin-top:14px;text-align:center;font-size:12px;color:#a99;user-select:none}
+.hint kbd{background:#fff;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-size:11px}
+
+/* finish */
+.finish{
+  background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--line);
+  padding:36px 22px;text-align:center;
+}
+.finish .big{font-size:44px;margin-bottom:6px}
+.finish h2{font-size:19px;margin-bottom:10px}
+.finish p{color:var(--ink-2);font-size:13.5px;margin-bottom:20px}
+.finish .ops{display:flex;gap:10px;justify-content:center}
+.finish .ops button{padding:10px 22px;border-radius:10px;font-size:14px;font-weight:600;background:var(--red);color:#fff}
+.finish .ops button.ghost{background:#f6f2ec;color:var(--ink-2)}
+
+/* ---------- browse ---------- */
+.toolrow{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.toolrow .sel{
+  flex:1;min-width:180px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);
+  background:var(--card);font-size:14px;color:var(--ink);appearance:none;
+  box-shadow:var(--shadow);
+}
+.itemlist{display:flex;flex-direction:column;gap:10px}
+.item{
+  background:var(--card);border-radius:12px;border:1px solid var(--line);box-shadow:var(--shadow);
+  padding:13px 14px;
+}
+.item .qrow{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.item .qrow .q{flex:1;font-size:14.5px;font-weight:600}
+.item .qrow .typ{
+  flex:none;font-size:10.5px;padding:2px 7px;border-radius:5px;font-weight:700;letter-spacing:.5px;
+  background:#fdf0ec;color:var(--red);
+}
+.item .qrow .typ.multi{background:#eef3fb;color:#3b5998}
+.item .ans{
+  margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);
+  font-size:14px;color:var(--red-deep);display:none;
+}
+.item.open .ans{display:block}
+.item .star{flex:none;font-size:17px;color:#d9cfc4;width:26px;text-align:center}
+.item .star.on{color:var(--gold)}
+.item .ans ul{list-style:none;counter-reset:it}
+.item .ans li{counter-increment:it;position:relative;padding-left:30px;margin:4px 0}
+.item .ans li::before{
+  content:counter(it);position:absolute;left:0;top:1px;width:20px;height:20px;border-radius:5px;
+  background:#fdf0ec;color:var(--red);font-size:11px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+}
+.item .status{
+  flex:none;width:10px;height:10px;border-radius:50%;margin-top:5px;
+}
+.status.s1{background:var(--ok)} .status.s2{background:var(--vague)} .status.s3{background:var(--bad)}
+.status.s0{background:#e5ddd2}
+
+/* search overlay */
+.srch{
+  position:fixed;inset:0;background:rgba(40,30,25,.45);z-index:100;display:none;
+  padding:20px;overflow:auto;
+}
+.srch.show{display:block}
+.srchbox{
+  max-width:640px;margin:4vh auto 0;background:var(--card);border-radius:16px;
+  box-shadow:0 20px 60px rgba(0,0,0,.25);overflow:hidden;
+}
+.srchbox .inrow{display:flex;border-bottom:1px solid var(--line)}
+.srchbox input{
+  flex:1;border:none;outline:none;padding:16px;font-size:16px;background:transparent;color:var(--ink);
+}
+.srchbox .inrow button{padding:0 18px;font-size:13px;color:var(--red);font-weight:700}
+.srchbox .res{max-height:60vh;overflow:auto;padding:12px}
+.srchbox .res .item{box-shadow:none}
+.srchbox .empty{padding:30px;text-align:center;color:var(--ink-2);font-size:13px}
+
+/* cloud sync */
+.cloudbox{max-width:520px;margin:4vh auto 0;background:var(--card);border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.25);padding:20px;max-height:88vh;overflow:auto}
+.cloudtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px}
+.cloudtop h3{font-size:16px}
+.cloudtop button{font-size:22px;color:var(--ink-2);padding:2px 6px;line-height:1}
+.cloudbox .sub{font-size:12px;color:var(--ink-2);margin-bottom:6px}
+.cloudbox label{display:block;font-size:12px;color:var(--ink-2);margin:12px 0 5px;font-weight:600}
+.cloudbox input{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);font-size:14px;background:var(--bg);color:var(--ink);outline:none}
+.cloudbox input:focus{border-color:var(--red)}
+.syncrow{display:flex;gap:8px}
+.syncrow input{flex:1}
+.syncrow button{padding:0 14px;border-radius:10px;background:var(--red);color:#fff;font-size:13px;font-weight:600;flex:none}
+.cloudbtns{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.cloudbtns button{flex:1;min-width:110px;padding:11px 0;border-radius:10px;font-size:14px;font-weight:600;background:var(--red);color:#fff}
+.cloudbtns button.ghost{background:#f6f2ec;color:var(--ink-2)}
+.cloudstatus{margin-top:14px;font-size:12px;color:var(--ink-2);line-height:1.7;white-space:pre-wrap}
+.cloudstatus.ok{color:var(--ok)}
+.cloudstatus.err{color:var(--bad)}
+.cloudbox .steps{margin-top:16px;padding:12px;background:var(--bg);border:1px dashed var(--line);border-radius:10px;font-size:12px;color:var(--ink-2);line-height:1.9;word-break:break-all}
+.cloudbox .steps b{color:var(--red)}
+.cloudbox code{background:#f0e9e0;padding:1px 5px;border-radius:4px;font-size:11px;word-break:break-all}
+
+/* quiz (duolingo-style) */
+.quizhead{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.qprogress{flex:1;height:14px;background:#f0e9e0;border-radius:7px;overflow:hidden}
+.qprogress i{display:block;height:100%;background:linear-gradient(90deg,#58cc02,#7ae23c);border-radius:7px;transition:width .4s}
+.qstat{font-size:14px;font-weight:700;white-space:nowrap}
+.qstat.streak{padding:4px 8px;border-radius:999px;background:#fff3e0;color:#f57c00}
+.qstat.streak.fire{animation:shake .5s}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+.quizbody{text-align:center;margin-bottom:16px}
+.mascot{font-size:56px;margin-bottom:6px;transition:transform .3s}
+.mascot.happy{animation:bounce .5s}
+.mascot.sad{filter:grayscale(.4);transform:scale(.9)}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.qprompt{font-size:18px;font-weight:600;line-height:1.7;padding:0 10px;min-height:60px;display:flex;align-items:center;justify-content:center}
+.qopts{display:flex;flex-direction:column;gap:12px;max-width:520px;margin:0 auto}
+.qopts button{padding:15px 18px;border-radius:14px;border:2px solid #e5e0d8;background:var(--card);font-size:16px;font-weight:600;text-align:left;box-shadow:var(--shadow);transition:transform .12s,background .2s,border-color .2s;color:var(--ink)}
+.qopts button:active{transform:scale(.97)}
+.qopts button .idx{display:inline-flex;width:26px;height:26px;border-radius:8px;background:#f6f2ec;color:var(--ink-2);align-items:center;justify-content:center;font-size:13px;margin-right:10px}
+.qopts button.correct{background:#d7ffd0;border-color:#58cc02;color:#2e7d32}
+.qopts button.wrong{background:#ffdfd6;border-color:#ff4b4b;color:#c0392b}
+.qopts button.reveal{background:#d7ffd0;border-color:#58cc02}
+.qopts button:disabled{cursor:default}
+.qfeedback{max-width:520px;margin:14px auto 0;padding:14px 16px;border-radius:12px;font-size:14px;display:none;text-align:center;line-height:1.7}
+.qfeedback.show{display:block}
+.qfeedback.good{background:#e8f9e2;color:#2e7d32}
+.qfeedback.bad{background:#fdeeea;color:#c0392b}
+.quizfinish{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--line);padding:36px 22px;text-align:center;margin-top:10px}
+.quizfinish .big{font-size:48px}
+.quizfinish h2{font-size:19px;margin:6px 0 10px}
+.quizfinish p{color:var(--ink-2);font-size:14px;margin-bottom:18px;line-height:1.8}
+.quizfinish .ops{display:flex;gap:10px;justify-content:center}
+.quizfinish .ops button{padding:10px 22px;border-radius:10px;font-size:14px;font-weight:600;background:#58cc02;color:#fff}
+.quizfinish .ops button.ghost{background:#f6f2ec;color:var(--ink-2)}
+
+.toast{
+  position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);
+  background:rgba(44,36,32,.92);color:#fff;padding:9px 20px;border-radius:999px;
+  font-size:13px;opacity:0;transition:.3s;pointer-events:none;z-index:200;white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* direction toggle */
+.dirchip{
+  padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);
+  font-size:12px;color:var(--ink-2);box-shadow:var(--shadow);
+}
+.dirchip b{color:var(--red)}
+
+@media (max-width:480px){
+  .face .body .q{font-size:16px}
+  .face .body .a{font-size:14.5px}
+  .stat b{font-size:19px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="seal"><span>新</span><span>思想</span></div>
+  <div class="brand">
+    <h1>新思想速记</h1>
+    <small>十八章考点 · 帽子题 & 多选速记</small>
+  </div>
+  <button class="iconbtn" id="btnCloud" title="云同步">☁️</button>
+  <button class="iconbtn" id="btnSearch" title="搜索">🔍</button>
+  <button class="iconbtn" id="btnHome" title="首页" style="display:none">🏠</button>
+</header>
+
+<!-- ============ HOME ============ -->
+<section class="view active" id="vHome">
+  <div class="statbar" id="statbar">
+    <div class="stat on" data-pool="all"><b id="stTotal">0</b><span>全部卡片</span></div>
+    <div class="stat ok" data-pool="known"><b id="stKnown">0</b><span>已掌握</span></div>
+    <div class="stat warn" data-pool="left"><b id="stLeft">0</b><span>待巩固</span></div>
+  </div>
+  <div class="modebar" id="poolBar">
+    <button class="chip on" data-pool="all">全部</button>
+    <button class="chip" data-pool="star">⭐ 收藏</button>
+    <button class="chip" data-pool="weak">错题·模糊</button>
+    <button class="chip" data-pool="new">未学</button>
+    <span class="spacer"></span>
+    <button class="chip" id="btnQuiz">🎮 闯关</button>
+    <button class="chip" id="btnShuffleAll">🔀 随机混刷</button>
+  </div>
+  <div class="chapters" id="chapGrid"></div>
+</section>
+
+<!-- ============ STUDY ============ -->
+<section class="view" id="vStudy">
+  <div class="studyhead">
+    <button class="iconbtn" id="btnBack">←</button>
+    <div class="info">
+      <div class="t" id="sdTitle"></div>
+      <div class="c" id="sdSub"></div>
+    </div>
+    <button class="iconbtn" id="btnStar" title="收藏">☆</button>
+    <button class="iconbtn" id="btnDir" title="切换问答方向">⇄</button>
+  </div>
+  <div class="pager" id="sdPager" style="text-align:center;margin-bottom:10px"></div>
+  <div class="flipwrap">
+    <div class="fcard" id="fcard">
+      <div class="face front">
+        <span class="tag hat" id="ftTag">帽子题</span>
+        <div class="body"><div class="q" id="ftQ"></div></div>
+        <div class="foot">点击卡片或按空格键翻面</div>
+      </div>
+      <div class="face back">
+        <span class="tag hat" id="bkTag">帽子题</span>
+        <div class="body"><div class="a" id="bkA"></div></div>
+        <div class="foot" id="bkFoot"></div>
+      </div>
+    </div>
+  </div>
+  <div class="studyops">
+    <button class="flipbtn" id="btnFlip">翻面看答案</button>
+  </div>
+  <div class="rates" id="rates">
+    <button class="r1" data-r="1">😀 记住了</button>
+    <button class="r2" data-r="2">🤔 有点模糊</button>
+    <button class="r3" data-r="3">😵 完全不会</button>
+  </div>
+  <div class="hint"><kbd>空格</kbd> 翻面 · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> 自评 · <kbd>回车</kbd> 下一张</div>
+  <div class="finish" id="finishBox" style="display:none">
+    <div class="big">🎉</div>
+    <h2>本组学习完成！</h2>
+    <p id="finStats"></p>
+    <div class="ops">
+      <button id="btnAgain">再来一轮</button>
+      <button class="ghost" id="btnFinHome">返回首页</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BROWSE ============ -->
+<section class="view" id="vBrowse">
+  <div class="toolrow">
+    <select class="sel" id="browSel"></select>
+    <button class="chip" id="btnExpandAll">全部展开/收起</button>
+  </div>
+  <div class="itemlist" id="browList"></div>
+</section>
+
+<!-- ============ QUIZ（多邻国风格闯关） ============ -->
+<section class="view" id="vQuiz">
+  <div class="quizhead">
+    <button class="iconbtn" id="quizBack">←</button>
+    <div class="qprogress"><i id="quizBar" style="width:0%"></i></div>
+    <span class="qstat streak" id="quizStreak">🔥 0</span>
+    <span class="qstat" id="quizHp">❤️❤️❤️</span>
+    <span class="qstat" id="quizXp">⭐ 0</span>
+  </div>
+  <div class="quizbody">
+    <div class="mascot" id="mascot">🦉</div>
+    <div class="qprompt" id="quizQ"></div>
+    <div class="qopts" id="quizOpts"></div>
+    <div class="qfeedback" id="quizFb"></div>
+  </div>
+  <div class="quizfinish" id="quizFinish" style="display:none">
+    <div class="big">🏆</div>
+    <h2>闯关结束！</h2>
+    <p id="quizResult"></p>
+    <div class="ops">
+      <button id="quizAgain">再来一次</button>
+      <button class="ghost" id="quizHome">返回首页</button>
+    </div>
+  </div>
+</section>
+
+<!-- search overlay -->
+<div class="srch" id="srchOverlay">
+  <div class="srchbox">
+    <div class="inrow">
+      <input id="srchInput" placeholder="搜索考点关键词…" autocomplete="off">
+      <button id="srchClose">关闭</button>
+    </div>
+    <div class="res" id="srchRes"><div class="empty">输入关键词搜索全部卡片</div></div>
+  </div>
+</div>
+
+<!-- cloud overlay -->
+<div class="srch" id="cloudOverlay">
+  <div class="cloudbox">
+    <div class="cloudtop">
+      <h3>☁️ 云同步设置</h3>
+      <button id="cloudClose">×</button>
+    </div>
+    <div class="sub">把学习进度同步到云端，换设备用同一个同步码即可恢复</div>
+    <label>Supabase 项目地址 URL</label>
+    <input id="cloudUrl" placeholder="https://xxxx.supabase.co" autocomplete="off">
+    <label>匿名公钥（anon public key）</label>
+    <input id="cloudKey" placeholder="eyJhbGciOi..." autocomplete="off">
+    <label>同步码（相当于密码，换设备填同一个）</label>
+    <div class="syncrow">
+      <input id="cloudSyncKey" placeholder="点击「生成」自动创建" autocomplete="off">
+      <button id="cloudGen">生成</button>
+    </div>
+    <div class="cloudbtns">
+      <button id="cloudSave">保存并启用</button>
+      <button id="cloudNow" class="ghost">立即同步</button>
+      <button id="cloudOff" class="ghost">关闭云同步</button>
+    </div>
+    <div class="cloudstatus" id="cloudStatus">未启用</div>
+    <div class="steps">
+      <b>首次使用步骤：</b><br>
+      1. 到 supabase.com 注册并新建项目（免费）；<br>
+      2. 项目里进入 <code>SQL Editor</code>，粘贴并运行下方 SQL 建表：<br>
+      <code>create table if not exists progress (sync_key text primary key, data jsonb not null, updated_at timestamptz default now());</code><br>
+      <code>alter table progress enable row level security;</code><br>
+      <code>create policy "public_all" on progress for all using (true) with check (true);</code><br>
+      3. 到 <code>Project Settings → API</code> 复制 <code>Project URL</code> 和 <code>anon public key</code> 填入上方；<br>
+      4. 点「生成」得到同步码，再「保存并启用」即可。
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= 数据 ================= */
+const DATA=[
+{t:"第一章 习近平新时代中国特色社会主义思想的形成发展和历史地位",c:[
+ {q:"（六个必须坚持）根本价值立场",a:"必须坚持人民至上"},
+ {q:"（六个必须坚持）内在精神特质",a:"必须坚持自信自立"},
+ {q:"（六个必须坚持）鲜明理论品格",a:"必须坚持守正创新"},
+ {q:"（六个必须坚持）重要实践要求",a:"必须坚持问题导向"},
+ {q:"（六个必须坚持）基本思想和工作方法",a:"必须坚持系统观念"},
+ {q:"（六个必须坚持）中国共产党人的境界格局",a:"必须坚持胸怀天下"},
+ {q:"推进马克思主义中国化时代化的根本途径",a:"“两个结合”"},
+ {q:"“两个结合”的内涵",a:"把马克思主义基本原理同中国具体实际相结合、同中华优秀传统文化相结合"},
+ {q:"中华民族的文化主体性最有力的体现 / 新时代党和国家事业发展的根本遵循",a:"习近平新时代中国特色社会主义思想"},
+ {q:"习近平新时代中国特色社会主义思想的魂脉",a:"马克思主义"},
+ {q:"习近平新时代中国特色社会主义思想的根脉",a:"中华优秀传统文化"},
+ {q:"新时代党和国家事业取得历史性成就、发生历史性变革的决定性因素 / 应对一切不确定性的最大确定性、最大底气、最大保证",a:"“两个确立”"},
+ {q:"【多选】习近平新时代中国特色社会主义思想创立的时代背景（★★★）",a:["世界百年未有之大变局加速演进","中华民族伟大复兴进入关键时期","中国式现代化全面推进拓展","科学社会主义在21世纪的中国焕发新的蓬勃生机","中国共产党自我革命开辟新的境界"],m:1},
+ {q:"【多选】习思想科学回答的重大时代课题",a:["新时代坚持和发展什么样的中国特色社会主义、怎样坚持和发展中国特色社会主义","建设什么样的社会主义现代化强国、怎样建设社会主义现代化强国","建设什么样长期执政的马克思主义政党、怎样建设长期执政的马克思主义政党"],m:1}
+]},
+{t:"第二章 中国共产党领导是中国特色社会主义最本质的特征",c:[
+ {q:"中国特色社会主义最本质的特征 / 中国特色社会主义制度的最大优势",a:"中国共产党领导"},
+ {q:"坚持和发展中国特色社会主义的必由之路",a:"坚持党的全面领导"},
+ {q:"马克思主义政党的重大建党原则 / 最高政治原则",a:"坚持党中央集中统一领导"},
+ {q:"党的最高政治原则 / 最根本的政治纪律 / 最根本的政治规矩",a:"“两个维护”"},
+ {q:"坚决维护党中央权威和集中统一领导的关键",a:"坚决维护习近平总书记党中央的核心、全党的核心地位"},
+ {q:"党的根本组织原则和领导制度 / 马克思主义政党区别于其他政党的重要标志",a:"民主集中制"},
+ {q:"全面建设社会主义现代化国家、全面推进中华民族伟大复兴，关键在",a:"党"},
+ {q:"中国最大的国情",a:"中国共产党的领导"},
+ {q:"党的“四”力（政治领导力是马克思主义政党第一位的能力）",a:"政治领导力、思想引领力、群众组织力、社会号召力"},
+ {q:"【多选】为什么说中国共产党领导是中国特色社会主义制度的最大优势",a:["中国共产党以马克思主义作为行动指南，在实践中不断推进马克思主义中国化时代化，为坚持和完善中国特色社会主义制度提供强大理论优势","中国共产党的自身优势是中国特色社会主义制度优势的主要来源","中国共产党能够集中全党全国力量、凝聚全民族共同意志，在各项事业中发挥总揽全局、协调各方的作用，确保中国特色社会主义制度的显著优势充分彰显"],m:1},
+ {q:"【多选】党的领导制度的六个方面内涵",a:["建立不忘初心、牢记使命的制度","完善坚定维护党中央权威和集中统一领导的各项制度","健全党的全面领导制度","健全为人民执政、靠人民执政各项制度","健全提高党的执政能力和领导水平制度","完善全面从严治党制度"],m:1}
+]},
+{t:"第三章 新时代坚持和发展中国特色社会主义",c:[
+ {q:"坚持和发展中国特色社会主义的总任务",a:"实现社会主义现代化和中华民族伟大复兴"},
+ {q:"实现中华民族伟大复兴的必由之路",a:"中国特色社会主义"},
+ {q:"我国发展新的历史方位",a:"中国特色社会主义进入新时代"},
+ {q:"新时代我国社会主要矛盾",a:"人民日益增长的美好生活需要和不平衡不充分的发展之间的矛盾"},
+ {q:"中国特色社会主义事业总体布局和战略布局",a:"“五位一体”和“四个全面”"},
+ {q:"更基础、更广泛、更深厚的自信 / 一个国家、一个民族发展中更基本、更深沉、更持久的力量",a:"文化自信"},
+ {q:"坚定道路自信、理论自信、制度自信，说到底是要坚定",a:"文化自信"},
+ {q:"我们党坚定信仰信念、把握历史主动的根本所在",a:"拥有马克思主义科学理论指导"},
+ {q:"关系党的事业兴衰成败第一位的问题",a:"道路问题"},
+ {q:"【多选】中国特色社会主义进入新时代的依据（★★★）",a:["是我国社会主要矛盾发生新变化的反映（基本依据）","是党的主要任务发生新变化的反映","是中国和世界关系发生新变化的反映"],m:1},
+ {q:"【多选】改革开放以来我们取得一切成绩和进步的根本原因",a:["开辟了中国特色社会主义道路","形成了中国特色社会主义理论体系","确立了中国特色社会主义制度","发展了中国特色社会主义文化"],m:1}
+]},
+{t:"第四章 以中国式现代化全面推进中华民族伟大复兴",c:[
+ {q:"新时代新征程中国共产党的中心任务",a:"团结带领全国各族人民全面建成社会主义现代化强国、实现第二个百年奋斗目标，以中国式现代化全面推进中华民族伟大复兴"},
+ {q:"一百多年来，党团结带领人民的一切奋斗、一切牺牲、一切创造归结起来的一个主题",a:"实现中华民族伟大复兴"},
+ {q:"中国式现代化的中国特色（五个）",a:"人口规模巨大的现代化；全体人民共同富裕的现代化；物质文明和精神文明相协调的现代化；人与自然和谐共生的现代化；走和平发展道路的现代化"},
+ {q:"（中国式现代化）区别于西方现代化的显著标志",a:"全体人民共同富裕的现代化"},
+ {q:"（中国式现代化）物质富足、精神富有是社会主义现代化的根本要求",a:"物质文明和精神文明相协调的现代化"},
+ {q:"党的领导直接关系中国式现代化的什么",a:"根本方向、前途命运、最终成败"},
+ {q:"强国建设、民族复兴的唯一正确道路",a:"中国式现代化"},
+ {q:"中国共产党和中国人民最显著的精神标识 / 中国人民创造历史伟业的必由之路",a:"团结奋斗"},
+ {q:"现代化的最终目标",a:"实现人自由而全面的发展"},
+ {q:"【多选】中国式现代化是党领导人民长期探索和实践的重大成果",a:["新民主主义革命时期——为实现现代化创造了根本社会条件","社会主义革命和建设时期——为现代化建设奠定了根本政治前提和制度基础，提供了宝贵经验、理论准备、物质基础","改革开放和社会主义现代化建设新时期——为中国式现代化提供了充满新的活力的体制保证和快速发展的物质条件","中国特色社会主义进入新时代——提供了更为完善的制度保证、更为坚实的物质基础、更为主动的精神力量"],m:1},
+ {q:"【多选】中国式现代化的本质要求（★★★）",a:["坚持中国共产党领导","坚持中国特色社会主义","实现高质量发展","发展全过程人民民主","丰富人民精神世界","实现全体人民共同富裕","促进人与自然和谐共生","推动构建人类命运共同体","创造人类文明新形态"],m:1},
+ {q:"【多选】中国式现代化是中国共产党领导的社会主义现代化（★★★）",a:["党的领导决定中国式现代化的根本性质（是社会主义现代化）","党的领导确保中国式现代化锚定奋斗目标行稳致远（一代又一代接力推进）","党的领导激发建设中国式现代化的强劲动力（改革开放）","党的领导凝聚建设中国式现代化的磅礴力量（汇聚全体人民的智慧和力量）"],m:1},
+ {q:"【多选】中国式现代化创造了人类文明新形态",a:["创造了一种全新的现代化模式","是对西方现代化理论和实践的重大超越","为广大发展中国家提供了全新选择"],m:1},
+ {q:"【多选】推进中国式现代化需要牢牢把握的重大原则（★★★）",a:["坚持和加强党的全面领导","坚持中国特色社会主义道路","坚持以人民为中心的发展思想","坚持深化改革开放","坚持发扬斗争精神"],m:1},
+ {q:"【多选】推进中国式现代化需要正确处理的重大关系（★★★）",a:["顶层设计与实践探索的关系","战略与策略的关系","守正与创新的关系","效率与公平的关系","活力与秩序的关系","自立自强与对外开放的关系"],m:1}
+]},
+{t:"第五章 坚持以人民为中心",c:[
+ {q:"马克思主义的本质属性和鲜明品格",a:"人民性"},
+ {q:"新时代坚持和发展中国特色社会主义的根本立场",a:"坚持以人民为中心"},
+ {q:"中国共产党的根本政治立场 / 我们党区别于其他政党的显著标志",a:"人民立场"},
+ {q:"立党为公、执政为民的本质要求",a:"为民造福"},
+ {q:"新时代党治国理政的根本价值取向",a:"坚持人民至上"},
+ {q:"党执政的最大底气 / 党执政最深厚的根基",a:"人民"},
+ {q:"党的奋斗目标",a:"人民对美好生活的向往"},
+ {q:"党的最大政治优势",a:"密切联系群众"},
+ {q:"党执政后的最大危险",a:"脱离群众"},
+ {q:"我们党做好一切工作的价值取向和根本标准",a:"让人民满意"},
+ {q:"我们党的生命线和根本工作路线 / 永葆青春活力和战斗力的传家宝",a:"群众路线"},
+ {q:"获得真知灼见的源头活水 / 贯彻群众路线的有效途径",a:"调查研究"},
+ {q:"中国特色社会主义的本质要求",a:"共同富裕"},
+ {q:"实现共同富裕不仅是经济问题，而且是",a:"关系党的执政基础的重大政治问题"},
+ {q:"【多选】扎实推进共同富裕总的思路",a:["坚持以人民为中心的发展思想，在高质量发展中促进共同富裕，正确处理效率与公平的关系","构建初次分配、再分配、第三次分配协调配套的基础性制度安排，加大税收、社保、转移支付等调节力度并提高精准性","扩大中等收入群体比重，增加低收入群体收入，合理调节高收入，取缔非法收入，形成中间大、两头小的橄榄型分配结构","促进社会公平正义，促进人的全面发展，使全体人民朝着共同富裕目标扎实迈进"],m:1}
+]},
+{t:"第六章 全面深化改革开放",c:[
+ {q:"新时代坚持和发展中国特色社会主义的根本动力",a:"全面深化改革开放"},
+ {q:"决定当代中国命运的关键一招 / 决定实现“两个一百年”奋斗目标、实现中华民族伟大复兴的关键一招",a:"改革开放"},
+ {q:"划时代的两次三中全会",a:"党的十一届三中全会：开启了改革开放和社会主义现代化建设新时期；党的十八届三中全会：实现改革由局部探索、破冰突围到系统集成、全面深化的转变，开创了我国改革开放新局面"},
+ {q:"进一步全面深化改革总目标",a:"继续完善和发展中国特色社会主义制度（根本方向）、推进国家治理体系和治理能力现代化（鲜明指向）"},
+ {q:"进一步全面深化改革的主题",a:"推进中国式现代化"},
+ {q:"进一步全面深化改革的主线",a:"制度建设"},
+ {q:"进一步全面深化改革的重点",a:"深化经济体制改革"},
+ {q:"进一步全面深化改革的牵引",a:"经济体制改革"},
+ {q:"进一步全面深化改革的出发点和落脚点",a:"促进社会公平正义、增进人民福祉"},
+ {q:"进一步全面深化改革的价值导向",a:"坚持以人民为中心"},
+ {q:"进一步全面深化改革必须贯彻的排在首位的原则",a:"坚持党的全面领导"},
+ {q:"进一步全面深化改革的科学方法论",a:"“三个更加注重”（更加注重系统集成，更加注重突出重点，更加注重改革实效）"},
+ {q:"中国式现代化的重要保障",a:"高水平社会主义市场经济体制"},
+ {q:"中国式现代化的鲜明标识",a:"开放"},
+ {q:"【多选】进一步全面深化改革的原则（★★★）",a:["坚持党的全面领导","坚持以人民为中心","坚持守正创新","坚持以制度建设为主线","坚持全面依法治国","坚持系统观念"],m:1},
+ {q:"【多选】全面深化改革要坚持正确方法论（★★★）",a:["增强全面深化改革的系统性、整体性、协同性","加强顶层设计和摸着石头过河相结合","统筹改革发展稳定（改革发展稳定是我国社会主义现代化建设的三个重要支点）","胆子要大，步子要稳","坚持重大改革于法有据"],m:1}
+]},
+{t:"第七章 全面依法治国",c:[
+ {q:"全面推进依法治国总目标",a:"建设中国特色社会主义法治体系、建设社会主义法治国家"},
+ {q:"坚持和发展中国特色社会主义的本质要求和重要保障",a:"全面依法治国"},
+ {q:"全面依法治国是一场什么样的革命",a:"国家治理的一场深刻革命（关系党执政兴国，关系人民幸福安康，关系党和国家长治久安）"},
+ {q:"全面依法治国的唯一正确道路",a:"中国特色社会主义法治道路"},
+ {q:"中国特色社会主义法治之魂 / 我们的法治同西方资本主义国家法治最大的区别",a:"党的领导"},
+ {q:"全面依法治国最广泛、最深厚的基础",a:"人民"},
+ {q:"政治和法治关系的集中反映 / 全面依法治国的一个根本问题",a:"党和法的关系"},
+ {q:"全面推进依法治国的总抓手",a:"建设中国特色社会主义法治体系"},
+ {q:"国家的根本法 / 治国安邦的总章程 / 党和人民意志的集中体现 / 国家各种制度和法律法规的总依据",a:"宪法"},
+ {q:"全面依法治国的首要任务",a:"全面贯彻实施宪法"},
+ {q:"我国法治区别于其他国家法治的鲜明特征",a:"把党内法规体系纳入中国特色社会主义法治体系"},
+ {q:"党内法规体系的根本",a:"党章"},
+ {q:"党内法规体系的核心",a:"民主集中制"},
+ {q:"全面依法治国的基本格局",a:"科学立法、严格执法、公正司法、全民守法"},
+ {q:"全面依法治国的重点任务和主体工程",a:"法治政府建设"},
+ {q:"维护社会公平正义的最后一道防线",a:"公正司法"},
+ {q:"构筑法治国家的基础",a:"法治社会"},
+ {q:"全面依法治国的根本目的",a:"依法保障人民权益"},
+ {q:"【多选】中国特色社会主义法治道路的核心要义",a:["党的领导（社会主义法治最根本的保证）","中国特色社会主义制度（根本制度基础）","中国特色社会主义法治理论（理论指导和学理支撑、行动指南）"],m:1},
+ {q:"【多选】坚持和拓展中国特色社会主义法治道路的原则",a:["坚持中国共产党领导","坚持以人民为中心","坚持法律面前人人平等","坚持依法治国和以德治国相结合","坚持从中国实际出发"],m:1},
+ {q:"【多选】统筹处理全面依法治国的重大关系（★★★★）",a:["政治和法治的关系","改革和法治的关系","依法治国和以德治国的关系","依法治国和依规治党的关系"],m:1},
+ {q:"【多选】法治中国建设的工作布局",a:["坚持依法治国、依法执政、依法行政共同推进","坚持法治国家、法治政府、法治社会一体建设","坚持统筹推进国内法治和涉外法治"],m:1}
+]},
+{t:"第八章 全面从严治党",c:[
+ {q:"（新时代坚持和发展中国特色社会主义的）政治保证",a:"全面从严治党"},
+ {q:"跳出历史周期率问题的两个答案",a:"人民监督政府、自我革命"},
+ {q:"党最鲜明的品格 / 我们党最大的优势",a:"勇于自我革命"},
+ {q:"（新时代党的建设的）必由之路",a:"全面从严治党"},
+ {q:"（全面从严治党的）主线",a:"加强党的长期执政能力建设、先进性和纯洁性建设"},
+ {q:"（全面从严治党的）统领",a:"政治建设"},
+ {q:"（全面从严治党的）根基",a:"坚定理想信念宗旨"},
+ {q:"（全面从严治党的）着力点",a:"调动全党积极性、主动性、创造性"},
+ {q:"（全面从严治党的）目标",a:"把党建设成为始终走在时代前列、人民衷心拥护、勇于自我革命、经得起各种风浪考验、朝气蓬勃的马克思主义执政党"},
+ {q:"党的根本性建设 / 党的建设总体布局的首位",a:"政治建设"},
+ {q:"党的政治建设的首要任务",a:"保证全党服从中央，维护党中央权威和集中统一领导（坚决做到“两个维护”）"},
+ {q:"（党的政治建设）第一位的问题",a:"政治方向"},
+ {q:"（党的政治建设）基础性、经常性工作",a:"营造良好政治生态"},
+ {q:"三种政治能力",a:"政治判断力、政治领悟力、政治执行力"},
+ {q:"（党的建设）基础性建设",a:"思想建设"},
+ {q:"（思想建设的）首要任务",a:"坚定理想信念"},
+ {q:"（思想建设的）根本任务",a:"用党的创新理论武装全党"},
+ {q:"衡量一名党员干部是否具有坚定的理想信念",a:"有客观标准的"},
+ {q:"治本之策、管党治党的基本方式",a:"制度治党、依规治党"},
+ {q:"“四个全覆盖”的权力监督格局",a:"纪律监督、监察监督、派驻监督、巡视监督"},
+ {q:"（组织建设的）重点",a:"严密党的组织体系"},
+ {q:"（组织建设的）关键",a:"建设高素质专业化干部队伍"},
+ {q:"（对干部的）政治要求和政治品格",a:"忠诚、干净、担当"},
+ {q:"作风问题的核心",a:"党同人民群众的关系问题"},
+ {q:"（作风建设的）重点任务",a:"纠治形式主义、官僚主义"},
+ {q:"（纪律建设的）全面从严治党的治本之策",a:"加强纪律建设"},
+ {q:"党的纪律中最根本、最重要、最关键的纪律",a:"政治纪律"},
+ {q:"危害党的生命力和战斗力的最大毒瘤 / 党长期执政面临的最大威胁",a:"腐败"},
+ {q:"最彻底的自我革命",a:"反腐败"},
+ {q:"新时代推进反腐败斗争的鲜明特征",a:"标本兼治"},
+ {q:"反腐败斗争的基本方针",a:"一体推进不敢腐、不能腐、不想腐"},
+ {q:"新时代党的建设的根本方针",a:"坚持党要管党、全面从严治党"},
+ {q:"【多选】党推进自我革命的实践要求——“九个以”（★★★）",a:["以坚持党中央集中统一领导为根本保证","以引领伟大社会革命为根本目的","以习近平新时代中国特色社会主义思想为根本遵循","以跳出历史周期率为战略目标","以解决大党独有难题为主攻方向","以健全全面从严治党体系为有效途径","以锻造坚强组织、建设过硬队伍为重要着力点","以正风肃纪反腐为重要抓手","以自我监督和人民监督相结合为强大动力"],m:1}
+]},
+{t:"第九章 以新发展理念引领高质量发展（经济建设）",c:[
+ {q:"新时代我国经济社会发展的鲜明主题",a:"高质量发展"},
+ {q:"全面建设社会主义现代化国家的首要任务",a:"高质量发展"},
+ {q:"党执政兴国的第一要务 / 解决我国一切问题的基础和关键",a:"发展"},
+ {q:"我国经济发展的根本保证",a:"坚持党对经济工作的全面领导"},
+ {q:"我国经济发展的根本立场",a:"坚持以人民为中心的发展思想"},
+ {q:"我国经济发展的历史方位",a:"坚持把握好我国新发展阶段的特征"},
+ {q:"我国经济发展的指导原则",a:"坚持完整准确全面贯彻新发展理念（创新、协调、绿色、开放、共享）"},
+ {q:"新时代我国发展壮大的必由之路",a:"贯彻新发展理念"},
+ {q:"新发展理念——解决发展动力问题",a:"创新（引领发展的第一动力）"},
+ {q:"新发展理念——解决发展不平衡问题",a:"协调（持续健康发展的内在要求）"},
+ {q:"新发展理念——解决人与自然和谐共生问题",a:"绿色（永续发展的必要条件和人民对美好生活追求的重要体现）"},
+ {q:"新发展理念——解决发展内外联动问题",a:"开放（国家繁荣发展的必由之路）"},
+ {q:"新发展理念——解决社会公平正义问题",a:"共享（中国特色社会主义的本质要求）"},
+ {q:"高质量发展的内涵（五个“成为”）",a:"创新成为第一动力、协调成为内生特点、绿色成为普遍形态、开放成为必由之路、共享成为根本目的"},
+ {q:"社会主义基本经济制度新概括",a:"公有制为主体、多种所有制经济共同发展；按劳分配为主体、多种分配方式并存；社会主义市场经济体制"},
+ {q:"中国特色社会主义的重要物质基础和政治基础 / 我们党执政兴国的重要支柱和依靠力量",a:"国有企业"},
+ {q:"推进中国式现代化的生力军",a:"民营经济"},
+ {q:"经济体制改革的核心问题",a:"处理好政府和市场的关系"},
+ {q:"我国经济发展的路径选择 / 推动高质量发展的战略基点",a:"坚持加快构建新发展格局"},
+ {q:"一国经济的立身之本、财富之源 / 发展经济的着力点",a:"实体经济"},
+ {q:"构建新发展格局的关键",a:"经济循环的畅通无阻"},
+ {q:"构建新发展格局的最本质特征",a:"实现高水平的自立自强"},
+ {q:"构建新发展格局的战略基点",a:"扩大内需"},
+ {q:"我国经济发展的主线",a:"深化供给侧结构性改革"},
+ {q:"支撑我国国际竞争力的基石",a:"巩固优势产业领先地位"},
+ {q:"引领国家未来产业发展的决定性力量",a:"战略性新兴产业"},
+ {q:"社会主义现代化强国的根基",a:"建设农业强国"},
+ {q:"全面建设社会主义现代化国家，最艰巨最繁重的任务 / 最广泛最深厚的基础",a:"依然在农村"},
+ {q:"新时代新征程“三农”工作的总抓手",a:"实施乡村振兴战略"},
+ {q:"实施乡村振兴战略的总目标",a:"农业农村现代化"},
+ {q:"实施乡村振兴战略的总方针",a:"农业农村优先发展"},
+ {q:"实施乡村振兴战略的总要求",a:"产业兴旺、生态宜居、乡风文明、治理有效、生活富裕"},
+ {q:"实施乡村振兴战略的制度保障",a:"建立健全城乡融合发展的体制机制和政策体系"},
+ {q:"建设农业强国的头等大事 / 实施乡村振兴战略的首要任务",a:"保障粮食和重要农产品稳定安全供给"},
+ {q:"新型城镇化战略的核心",a:"人"},
+ {q:"新型城镇化战略的重要载体",a:"县城"},
+ {q:"新型城镇化战略的首要任务",a:"推进农业转移人口有序市民化"},
+ {q:"形成新质生产力的主阵地",a:"战略性新兴产业"},
+ {q:"新质生产力的核心标志",a:"全要素生产率大幅提升"},
+ {q:"发展新质生产力的核心要素",a:"科技创新"},
+ {q:"推动高质量发展的内在要求和重要着力点",a:"发展新质生产力"},
+ {q:"发展新质生产力的重点任务",a:"培育新产业"},
+ {q:"【多选】新发展阶段（★★★）",a:["是我国社会主义初级阶段历史进程中的一个重要阶段","是中国共产党带领人民迎来从站起来、富起来到强起来历史性跨越的新阶段","是全面建设社会主义现代化国家、向第二个百年奋斗目标进军的重要阶段"],m:1},
+ {q:"【多选】我国进入新发展阶段的三个依据（★★★）",a:["理论依据：马克思主义是远大理想和现实目标相结合、历史必然性和发展阶段性相统一的统一论者，坚信人类社会必然走向共产主义，但实现这一崇高目标必然经历若干历史阶段","历史依据：新发展阶段是我们党带领人民迎来从站起来、富起来到强起来历史性跨越的新阶段","现实依据：我们已经拥有开启新征程、实现新的更高目标的雄厚物质基础"],m:1},
+ {q:"【多选】非公有制经济的重要地位（★★★）",a:["是我国社会主义市场经济的重要组成部分","是稳定经济的重要基础","是国家税收的重要来源","是就业创业的重要基础","是技术创新的重要主体","是金融发展的重要依托","是经济持续健康发展的重要力量"],m:1},
+ {q:"【多选】构建新发展格局的概念辨析（★★★）",a:["是把握未来发展主动权的先手棋，不是被迫之举和权宜之计","是开放的国内国际双循环，不是封闭的国内单循环","是以国内统一大市场基础上的国内大循环为主体，不是各地都搞自我小循环"],m:1},
+ {q:"【多选】促进区域协调发展的战略",a:["区域协调发展战略","主体功能区战略","区域重大战略","新型城镇化战略"],m:1}
+]},
+{t:"第十章 发展全过程人民民主（政治建设）",c:[
+ {q:"（一个政党、一个国家的）最大优势 / 国家间最根本的竞争",a:"制度优势；制度竞争"},
+ {q:"坚定中国特色社会主义制度自信，首先要坚定",a:"对中国特色社会主义政治制度的自信"},
+ {q:"我国的根本政治制度",a:"人民代表大会制度"},
+ {q:"我国基层民主的形式",a:"农村村民自治（村民委员会）、城市居民自治（居民委员会）、企事业单位职工自治（职工代表大会）"},
+ {q:"人民当家作主的有效途径 / 社会主义民主最广泛的实践",a:"发展基层民主"},
+ {q:"最大的人权",a:"人民幸福生活"},
+ {q:"人民当家作主和依法治国的根本保证",a:"党的领导"},
+ {q:"社会主义民主政治的本质特征",a:"人民当家作主"},
+ {q:"党领导人民治理国家的基本方式",a:"依法治国"},
+ {q:"我国全过程人民民主的四个统一",a:"过程民主和成果民主、程序民主和实质民主、直接民主和间接民主、人民民主和国家意志相统一"},
+ {q:"全过程人民民主是什么样的民主",a:"是全链条、全方位、全覆盖的民主，是最广泛、最真实、最管用的民主"},
+ {q:"中国社会主义民主政治的特有形式和独特优势",a:"协商民主"},
+ {q:"协商民主的七大协商渠道",a:"政党协商、人大协商、政府协商、政协协商、人民团体协商、基层协商、社会组织协商"},
+ {q:"中国共产党夺取革命、建设、改革事业胜利的重要法宝 / 实现中华民族伟大复兴的重要法宝",a:"统一战线"},
+ {q:"统战工作的本质要求",a:"大团结大联合"},
+ {q:"统一战线最鲜明的特征",a:"党的领导"},
+ {q:"统一战线最核心最根本的问题",a:"坚持党的领导"},
+ {q:"新时代党的民族工作的主线 / 民族地区各项工作的主线",a:"铸牢中华民族共同体意识"},
+ {q:"新时代爱国统一战线的历史责任",a:"促进海内外中华儿女大团结"},
+ {q:"统战工作的关键",a:"坚持求同存异"},
+ {q:"【多选】坚定不移走中国特色社会主义政治发展道路",a:["必须坚持党的领导、人民当家作主、依法治国有机统一","必须积极稳妥推进政治体制改革","必须始终保持政治定力"],m:1}
+]},
+{t:"第十一章 建设社会主义文化强国（文化建设）",c:[
+ {q:"坚定文化自信的深厚基础",a:"中华优秀传统文化"},
+ {q:"坚定文化自信的坚强基石",a:"党带领人民在伟大斗争中孕育的革命文化和社会主义先进文化"},
+ {q:"坚定文化自信的现实基础",a:"中国特色社会主义伟大实践"},
+ {q:"推动社会主义文化繁荣兴盛的唯一正确道路",a:"中国特色社会主义文化发展道路"},
+ {q:"建设社会主义文化强国的使命任务",a:"举旗帜、聚民心、育新人、兴文化、展形象"},
+ {q:"社会主义文化建设“两为”方向",a:"为人民服务、为社会主义服务"},
+ {q:"社会主义文化建设“双百”方针",a:"百花齐放、百家争鸣"},
+ {q:"意识形态工作的地位",a:"关乎旗帜、关乎道路、关乎国家政治安全，决定文化前进方向和发展道路"},
+ {q:"为国家立心、为民族立魂的工作",a:"意识形态工作"},
+ {q:"我们立党立国、兴党兴国的根本指导思想",a:"马克思主义"},
+ {q:"当代中国哲学社会科学区别于其他哲学社会科学的根本标志",a:"坚持以马克思主义为指导"},
+ {q:"做好新闻舆论工作的第一位要求",a:"坚持正确的政治方向"},
+ {q:"新形势下做好新闻舆论工作的关键",a:"管好用好互联网"},
+ {q:"社会主义核心价值观的主要内容",a:"国家层面：富强、民主、文明、和谐；社会层面：自由、平等、公正、法治；公民层面：爱国、敬业、诚信、友善"},
+ {q:"中华优秀传统文化的突出特性",a:"连续性、创新性、统一性、包容性、和平性"},
+ {q:"中华民族的根和魂 / 最深厚的文化软实力 / 中国特色社会主义植根的沃土 / 我们党创新理论的“根” / 在世界文化激荡中站稳脚跟的根基",a:"中华优秀传统文化"},
+ {q:"满足人民精神文化需求、保障人民文化权益的基本途径",a:"繁荣发展文化事业和文化产业"},
+ {q:"繁荣发展文化事业和文化产业，放在首位的",a:"社会效益"},
+ {q:"宣传思想文化工作的首要政治任务",a:"用党的创新理论武装全党、教育人民"},
+ {q:"【多选】文化繁荣兴盛是实现中华民族伟大复兴的必然要求",a:["是实现中华民族伟大复兴的精神支撑","是建设社会主义现代化强国的应有之义","是满足人民日益增长的美好生活需要的内在要求","是在世界文化激荡中站稳脚跟的前提基础"],m:1},
+ {q:"中华文明“连续性”从根本上决定了",a:"中华民族必然走自己的路"},
+ {q:"中华文明“创新性”从根本上决定了",a:"中华民族守正不守旧、尊古不复古的进取精神，不惧新挑战、勇于接受新事物的无畏品格"},
+ {q:"中华文明“统一性”从根本上决定了",a:"中华民族各民族文化融为一体、即使遭遇重大挫折也牢固凝聚；国土不可分、国家不可乱、民族不可散、文明不可断的共同信念；国家统一永远是中国核心利益的核心；一个坚强统一的国家是各族人民的命运所系"},
+ {q:"中华文明“包容性”从根本上决定了",a:"中华民族交往交流交融的历史取向；中国各宗教信仰多元并存的和谐格局；中华文化对世界文明兼收并蓄的开放胸怀"},
+ {q:"中华文明“和平性”从根本上决定了",a:"中国始终是世界和平的建设者、全球发展的贡献者、国际秩序的维护者；不断追求文明交流互鉴而不搞文化霸权；不会把自己的价值观念与政治体制强加于人；坚持合作、不搞对抗，决不搞“党同伐异”的小圈子"},
+ {q:"【多选】中国共产党人精神谱系（新民主主义革命时期）",a:["井冈山精神","苏区精神","长征精神","遵义会议精神","延安精神","抗战精神","红岩精神","西柏坡精神"],m:1},
+ {q:"【多选】中国共产党人精神谱系（社会主义革命和建设时期）",a:["抗美援朝精神","“两弹一星”精神","雷锋精神","焦裕禄精神","大庆精神（铁人精神）","红旗渠精神"],m:1},
+ {q:"【多选】中国共产党人精神谱系（改革开放和社会主义现代化建设新时期）",a:["改革开放精神","特区精神","抗洪精神","抗击“非典”精神","抗震救灾精神","载人航天精神"],m:1},
+ {q:"【多选】中国共产党人精神谱系（中国特色社会主义新时代）",a:["脱贫攻坚精神","抗疫精神","探月精神","新时代北斗精神"],m:1}
+]},
+{t:"第十二章 让现代化成果惠及全体人民（社会建设）",c:[
+ {q:"加强社会建设的重点",a:"保障和改善民生"},
+ {q:"发展的根本目的 / 社会主义生产的根本目的",a:"增进民生福祉"},
+ {q:"发展与民生的比喻",a:"发展是解决民生问题的“总钥匙”，民生是发展的“指南针”"},
+ {q:"保障和改善民生的重要前提",a:"正确把握民生和发展的关系"},
+ {q:"保障和改善民生的工作思路",a:"坚守底线、突出重点、完善制度、引导预期"},
+ {q:"保障和改善民生的重中之重",a:"解决人民群众最关心最直接最现实的利益问题"},
+ {q:"保障和改善民生的重要方针",a:"坚持尽力而为、量力而行"},
+ {q:"保障和改善民生的重要原则",a:"坚持人人尽责、人人享有，让所有劳动者在推动发展中分享发展成果"},
+ {q:"改善民生、实现发展成果由人民共享最重要、最直接的方式",a:"收入分配"},
+ {q:"促进共同富裕的基础性制度",a:"分配制度"},
+ {q:"最基本的民生 / 最大的民生工程、民心工程、根基工程",a:"就业"},
+ {q:"劳动者赖以生存和发展的基础、共享经济发展成果的基本条件",a:"就业"},
+ {q:"新时代新征程就业工作的新定位、新使命",a:"促进高质量充分就业"},
+ {q:"新时代加强社会建设的重要着力点",a:"健全和完善社会保障体系"},
+ {q:"民族昌盛和国家富强的重要标志",a:"人民健康"},
+ {q:"社会治理理念",a:"共建共治共享"},
+ {q:"社会治理最基本的单元",a:"城乡社区"},
+ {q:"“枫桥经验”的内容",a:"发动和依靠群众，坚持矛盾不上交，就地解决，实现捕人少，治安好"},
+ {q:"“浦江经验”的内容",a:"变群众上访为领导下访，深入基层，联系群众，真下真访民情，实心实意办事"}
+]},
+{t:"第十三章 建设美丽中国（生态文明建设）",c:[
+ {q:"人类社会最基本的关系",a:"人与自然的关系（大自然是人类赖以生存发展的基本条件）"},
+ {q:"生态环境问题的定位",a:"是关系党的使命宗旨的重大政治问题，也是关系民生的重大社会问题"},
+ {q:"尊重自然、顺应自然、保护自然的定位",a:"尊重自然是首要态度、顺应自然是基本原则、保护自然是重要责任（是全面建设社会主义现代化国家的内在要求）"},
+ {q:"良好生态环境是",a:"最公平的公共产品、最普惠的民生福祉"},
+ {q:"生态环境问题归根结底是",a:"发展方式和生活方式问题"},
+ {q:"解决生态环境问题的治本之策",a:"绿色低碳发展"},
+ {q:"实现高质量发展的关键环节",a:"推动经济社会发展绿色化、低碳化"},
+ {q:"促进经济社会发展全面绿色转型的总抓手",a:"实现减污降碳协同增效"},
+ {q:"碳排放“双控”",a:"总量和强度"},
+ {q:"生态文明建设的重点战略方向",a:"降碳"},
+ {q:"共建地球生命共同体的原则",a:"共同但有区别的责任"},
+ {q:"三条控制线",a:"生态保护红线、永久基本农田、城镇开发边界"},
+ {q:"文明发展道路",a:"生产发展、生活富裕、生态良好"},
+ {q:"推进生态文明建设的方针",a:"节约优先、保护优先，自然恢复为主"},
+ {q:"生态文明的核心",a:"坚持人与自然和谐共生"}
+]},
+{t:"第十四章 社会主义现代化建设的教育、科技、人才战略",c:[
+ {q:"全面建设社会主义现代化国家的基础性、战略性支撑",a:"教育、科技、人才"},
+ {q:"教育的根本任务",a:"立德树人"},
+ {q:"建设教育强国的核心课题和根本任务",a:"培养德智体美劳全面发展的社会主义建设者和接班人"},
+ {q:"教育的根本问题",a:"培养什么人、怎样培养人、为谁培养人"},
+ {q:"发展教育的根本尺度",a:"人民满意"},
+ {q:"科技创新的源头",a:"基础研究"},
+ {q:"世界科技强国竞争的着力点",a:"国家战略科技力量"},
+ {q:"【多选】建设教育强国的重要意义（★★★）",a:["是全面建成社会主义现代化强国的战略先导","是实现高水平科技自立自强的重要支撑","是促进全体人民共同富裕的有效途径","是以中国式现代化全面推进中华民族伟大复兴的基础工程"],m:1},
+ {q:"【多选】加快建设科技强国的重要意义",a:["实现高水平科技自立自强是国家强盛和民族复兴的战略基石","是应对风险挑战和维护国家利益的必然选择","是构建新发展格局、推动高质量发展、满足人民美好生活需要的内在要求"],m:1}
+]},
+{t:"第十五章 维护和塑造国家安全",c:[
+ {q:"国家安全与民族复兴 / 社会稳定与国家强盛",a:"国家安全是民族复兴的根基，社会稳定是国家强盛的前提"},
+ {q:"总体国家安全观的宗旨",a:"人民安全"},
+ {q:"总体国家安全观的根本",a:"政治安全"},
+ {q:"总体国家安全观的基础",a:"经济安全"},
+ {q:"总体国家安全观的保障",a:"军事科技文化社会安全"},
+ {q:"总体国家安全观的依托",a:"促进国际安全"},
+ {q:"总体国家安全观的关键",a:"“总体”，强调“大安全”理念"},
+ {q:"应对各领域安全风险挑战的首要任务",a:"维护政治安全"},
+ {q:"维护政治安全包括",a:"维护政权安全（毫不动摇坚持和巩固党的领导和长期执政地位）、维护制度安全（毫不动摇坚持和完善中国特色社会主义制度）、维护意识形态安全（毫不动摇坚持和巩固马克思主义在意识形态领域的指导地位）"},
+ {q:"社会安全的定位",a:"与人民群众切身利益关系最密切，是人民群众安全感的晴雨表、社会安定的风向标"},
+ {q:"【多选】发展和安全的关系（★★★）",a:["发展和安全是两件大事","发展解决的是动力问题，是推动国家和民族赓续绵延的根本支撑","安全解决的是保障问题，是确保国家和民族行稳致远的坚强柱石","发展具有基础性、根本性，是解决安全问题的总钥匙，发展就是最大的安全","安全是发展的条件和保障"],m:1},
+ {q:"【多选】政治安全与人民安全、国家利益至上的关系（★★★）",a:["政治安全是维护人民安全和国家利益的根本保证","人民安全居于中心地位，国家安全归根到底是保障人民利益","国家利益至上是实现政治安全和人民安全的要求和原则"],m:1},
+ {q:"【多选】维护重点领域国家安全包括",a:["维护国土安全（国土安全是立国之基）","维护经济安全","维护社会安全","维护网络、人工智能、数据安全","维护生物安全和公共卫生安全","维护外部安全"],m:1}
+]},
+{t:"第十六章 建设巩固国防和强大人民军队",c:[
+ {q:"新时代坚持和发展中国特色社会主义、实现中华民族伟大复兴的战略支撑",a:"巩固国防和强大人民军队"},
+ {q:"党在新时代的强军目标",a:"建设一支听党指挥、能打胜仗、作风优良的人民军队，把人民军队建设成为世界一流军队"},
+ {q:"人民军队建军之本、强军之魂",a:"党对人民军队的绝对领导"},
+ {q:"强军的必由之路 / 决定人民军队发展壮大、制胜未来的关键一招",a:"改革"},
+ {q:"核心战斗力 / 军事发展中最活跃、最具革命性的因素",a:"科技"},
+ {q:"我们党建军治军基本方式",a:"依法治军"},
+ {q:"兴国之举、强军之策",a:"军民融合发展"},
+ {q:"我军鲜明特色和政治优势",a:"作风优良"},
+ {q:"听党指挥是灵魂，",a:"决定军队建设的政治方向"},
+ {q:"能打胜仗是核心，",a:"反映军队的根本职能和军队建设的根本指向"},
+ {q:"作风优良是保证，",a:"关系军队的性质、宗旨、本色"},
+ {q:"军队建设唯一的根本的标准",a:"战斗力标准"},
+ {q:"推动人民军队高质量发展、赢得军事竞争和未来战争主动的关键因素",a:"人才"},
+ {q:"【多选】新时代人民军队的使命任务",a:["为巩固中国共产党领导和我国社会主义制度提供战略支撑","为捍卫国家主权、统一和领土完整提供战略支撑","为维护我国海外利益提供战略支撑","为促进世界和平与发展提供战略支撑"],m:1},
+ {q:"【多选】全面推进国防和军队现代化的战略安排",a:["到二〇二七年实现建军一百年奋斗目标","到二〇三五年基本实现国防和军队现代化","到本世纪中叶全面建成世界一流军队"],m:1}
+]},
+{t:"第十七章 坚持“一国两制”和推进祖国完全统一",c:[
+ {q:"香港和澳门的高度自治权的实质",a:"中央授予的地方事务管理权"},
+ {q:"解决台湾问题的基本方针 / 实现国家统一的最佳方式",a:"“和平统一、一国两制”"},
+ {q:"统一的根本保证",a:"党中央对对台工作的集中统一领导"},
+ {q:"统一的历史方位",a:"在中华民族伟大复兴的进程中推进祖国统一"},
+ {q:"统一的战略思路",a:"在祖国大陆发展进步基础上解决台湾问题"},
+ {q:"统一的大政方针",a:"“和平统一、一国两制”的基本方针"},
+ {q:"统一的政治基础",a:"一个中国原则和“九二共识”"},
+ {q:"统一的实践途径",a:"两岸关系和平发展、融合发展"},
+ {q:"统一的根本动力",a:"团结台湾同胞，争取台湾民心"},
+ {q:"统一的必然要求",a:"粉碎“台独”分裂图谋"},
+ {q:"统一的外部条件",a:"反对外部势力干涉"},
+ {q:"统一的战略支撑",a:"决不承诺放弃使用武力"},
+ {q:"推动两岸关系和平发展的核心",a:"对两岸同属一个国家、一个民族的基本事实有共同的认知"},
+ {q:"发展两岸关系的出发点和落脚点",a:"为两岸同胞谋福祉"}
+]},
+{t:"第十八章 推动构建人类命运共同体",c:[
+ {q:"中国特色大国外交的主线",a:"服务民族复兴、促进人类进步"},
+ {q:"中国特色大国外交的总目标",a:"推动建设新型国际关系，推动构建人类命运共同体"},
+ {q:"构建人类命运共同体的基本路径",a:"推动构建新型国际关系"},
+ {q:"新型国际关系的内涵",a:"相互尊重、公平正义、合作共赢"},
+ {q:"外交政策宗旨",a:"维护世界和平，促进共同发展"},
+ {q:"大国关系格局的内涵",a:"和平共处、总体稳定、均衡发展"},
+ {q:"周边外交理念和方针",a:"亲诚惠容理念和与邻为善、以邻为伴"},
+ {q:"同发展中国家团结合作的理念",a:"真实亲诚理念和正确义利观"},
+ {q:"推动构建人类命运共同体的重要依托",a:"全球发展倡议、全球安全倡议、全球文明倡议"},
+ {q:"共建“一带一路”的原则 / 中国秉持的全球治理观",a:"共商共建共享"},
+ {q:"共建“一带一路”的理念",a:"开放、绿色、廉洁"},
+ {q:"共建“一带一路”的目标",a:"高标准、可持续、惠民生"},
+ {q:"国与国交往新路",a:"对话而不对抗、结伴而不结盟"},
+ {q:"我国在国际事务中的天然同盟军",a:"广大发展中国家"},
+ {q:"【多选】全球文明倡议的三个超越",a:["以文明交流超越文明隔阂","以文明互鉴超越文明冲突","以文明包容（共存）超越文明优越"],m:1},
+ {q:"【多选】构建人类命运共同体的基本内涵（★★★）",a:["坚持对话协商，推动建设一个持久和平的世界","坚持共建共享，推动建设一个普遍安全的世界","坚持合作共赢，推动建设一个共同繁荣的世界","坚持交流互鉴，推动建设一个开放包容的世界","坚持绿色低碳，推动建设一个清洁美丽的世界"],m:1}
+]}
+];
+
+/* ================= 状态 ================= */
+const LS={
+  get(k,d){try{const v=localStorage.getItem('xxsj-'+k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem('xxsj-'+k,JSON.stringify(v))}catch(e){}}
+};
+let status=LS.get('status',{});      // id -> 0/1/2/3
+let stars=LS.get('stars',{});        // id -> 1
+let dir=LS.get('dir','qa');          // qa | aq
+let poolMode='all';
+let session=null;
+
+// give each card a stable id
+DATA.forEach((ch,ci)=>ch.c.forEach((c,i)=>{c.id=ci+'-'+i}));
+
+const ALL=[];
+DATA.forEach(ch=>ch.c.forEach(c=>ALL.push(c)));
+
+function chStat(ci){
+  let known=0,total=DATA[ci].c.length;
+  DATA[ci].c.forEach(c=>{if(status[c.id]===1)known++});
+  return {known,total};
+}
+function globalStat(){
+  let known=0,weak=0;
+  ALL.forEach(c=>{if(status[c.id]===1)known++;else if(status[c.id]>1)weak++;});
+  return {known,weak,total:ALL.length};
+}
+function saveAll(){LS.set('status',status);LS.set('stars',stars);scheduleCloudPush()}
+
+/* ================= 视图切换 ================= */
+const $=s=>document.querySelector(s);
+function show(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  $('#'+id).classList.add('active');
+  $('#btnHome').style.display=id==='vHome'?'none':'flex';
+  window.scrollTo(0,0);
+}
+
+/* ================= HOME ================= */
+function renderHome(){
+  const g=globalStat();
+  $('#stTotal').textContent=g.total;
+  $('#stKnown').textContent=g.known;
+  $('#stLeft').textContent=g.total-g.known;
+  const grid=$('#chapGrid');grid.innerHTML='';
+  DATA.forEach((ch,ci)=>{
+    const pool=chapterPool(ci,poolMode);
+    if(!pool.length)return;
+    const total=pool.length;
+    const known=pool.filter(c=>status[c.id]===1).length;
+    const pct=total?Math.round(known/total*100):0;
+    const el=document.createElement('div');
+    el.className='chap'+(pct===100&&poolMode==='all'?' done':'');
+    el.innerHTML=`
+      <div class="no">${ci+1}</div>
+      <h3>${ch.t}</h3>
+      <div class="meta"><span>${total} 张卡片</span><span>已掌握 ${known}/${total}</span></div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      <div class="ops">
+        <button data-act="study" data-ci="${ci}">学习</button>
+        <button class="ghost" data-act="browse" data-ci="${ci}">浏览</button>
+      </div>`;
+    grid.appendChild(el);
+  });
+  if(!grid.children.length){
+    grid.innerHTML='<div style="grid-column:1/-1;text-align:center;color:var(--ink-2);padding:40px 0;font-size:14px">该分组暂无卡片，先去学习或收藏一些吧</div>';
+  }
+}
+$('#chapGrid').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const ci=+b.dataset.ci;
+  if(b.dataset.act==='study')startSession({ci,pool:poolMode});
+  else openBrowse(ci);
+});
+function setPool(p){
+  poolMode=p;renderHome();
+  document.querySelectorAll('#poolBar .chip[data-pool]').forEach(x=>x.classList.toggle('on',x.dataset.pool===p));
+  document.querySelectorAll('#statbar .stat[data-pool]').forEach(x=>x.classList.toggle('on',x.dataset.pool===p));
+}
+function poolToast(p){
+  toast(p==='all'?'全部卡片':p==='star'?'仅收藏卡片':p==='weak'?'仅错题·模糊卡片':p==='new'?'仅未学卡片':p==='known'?'仅已掌握卡片':'仅待巩固卡片');
+}
+$('#poolBar').addEventListener('click',e=>{
+  const c=e.target.closest('.chip[data-pool]');if(!c)return;
+  setPool(c.dataset.pool);poolToast(c.dataset.pool);
+});
+$('#statbar').addEventListener('click',e=>{
+  const c=e.target.closest('.stat[data-pool]');if(!c)return;
+  setPool(c.dataset.pool);poolToast(c.dataset.pool);
+});
+$('#btnShuffleAll').addEventListener('click',()=>startSession({shuffle:true,pool:poolMode}));
+
+/* ================= 学习会话 ================= */
+function chapterPool(ci,p){
+  const cards=DATA[ci].c;
+  if(p==='star')return cards.filter(c=>stars[c.id]);
+  if(p==='weak')return cards.filter(c=>status[c.id]>1);
+  if(p==='new')return cards.filter(c=>!status[c.id]);
+  if(p==='known')return cards.filter(c=>status[c.id]===1);
+  if(p==='left')return cards.filter(c=>status[c.id]!==1);
+  return cards.slice();
+}
+function poolFilter(p){
+  if(p==='star')return ALL.filter(c=>stars[c.id]);
+  if(p==='weak')return ALL.filter(c=>status[c.id]>1);
+  if(p==='new')return ALL.filter(c=>!status[c.id]);
+  if(p==='known')return ALL.filter(c=>status[c.id]===1);
+  if(p==='left')return ALL.filter(c=>status[c.id]!==1);
+  return ALL.slice();
+}
+function startSession(opt={}){
+  let cards=opt.ci!=null?chapterPool(opt.ci,opt.pool||'all'):poolFilter(opt.pool||'all');
+  if(!cards.length){toast('该分组暂无卡片，先去学习或收藏吧');return}
+  if(opt.shuffle)cards=cards.slice().sort(()=>Math.random()-.5);
+  if(opt.reshuffle)cards=cards.slice().sort(()=>Math.random()-.5);
+  session={
+    title:opt.ci!=null?DATA[opt.ci].t:(opt.shuffle?'随机混刷':'学习'),
+    queue:cards.map(c=>c.id),
+    total:cards.length,
+    idx:0,done:0,ok:0,vague:0,bad:0,repeat:{}
+  };
+  $('#finishBox').style.display='none';
+  $('#fcard').style.display='';
+  document.querySelector('.studyops').style.display='flex';
+  $('#rates').classList.remove('show');
+  show('vStudy');
+  nextCard();
+}
+function curCard(){return session?ALL.find(c=>c.id===session.queue[session.idx]):null}
+function renderCard(){
+  const c=curCard();if(!c)return;
+  const isM=!!c.m;
+  const qa=dir==='qa';
+  $('#ftTag').textContent=isM?'多选题':'帽子题';
+  $('#ftTag').className='tag '+(isM?'multi':'hat');
+  $('#bkTag').textContent=isM?'多选题':'帽子题';
+  $('#bkTag').className='tag '+(isM?'multi':'hat');
+  $('#ftQ').textContent=qa?c.q:(Array.isArray(c.a)?c.a.join('；'):c.a);
+  const back=qa?c.a:c.q;
+  const bkA=$('#bkA');
+  if(Array.isArray(back)){
+    bkA.className='a answer-list';
+    bkA.innerHTML=back.map(x=>'<li>'+esc(x)+'</li>').join('');
+  }else{
+    bkA.className='a'+(back.length>90?' long':'');
+    bkA.textContent=back;
+  }
+  $('#bkFoot').textContent=(isM?'共 '+back.length+' 个要点 · ':'')+(stars[c.id]?'⭐ 已收藏':'点击 ☆ 收藏');
+  $('#sdTitle').textContent=session.title;
+  $('#sdPager').textContent=`${session.idx+1} / ${session.queue.length} · 已完成 ${session.done}/${session.total}`;
+  $('#sdSub').textContent=`方向：${dir==='qa'?'问→答':'答→问'}（点 ⇄ 切换）`;
+  $('#btnStar').textContent=stars[c.id]?'★':'☆';
+  $('#btnStar').style.color=stars[c.id]?'#d4a017':'';
+  $('#fcard').classList.remove('flipped');
+  $('#btnFlip').disabled=false;
+  $('#btnFlip').textContent='翻面看答案';
+  $('#rates').classList.remove('show');
+}
+function nextCard(){
+  if(!session)return;
+  if(session.idx>=session.queue.length){finish();return}
+  renderCard();
+}
+function flip(){
+  const f=$('#fcard');
+  f.classList.toggle('flipped');
+  const isBack=f.classList.contains('flipped');
+  $('#btnFlip').disabled=isBack;
+  $('#btnFlip').textContent=isBack?'已翻面，请自评':'翻面看答案';
+  $('#rates').classList.toggle('show',isBack);
+}
+$('#btnFlip').addEventListener('click',flip);
+$('#fcard').addEventListener('click',flip);
+$('#rates').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-r]');if(!b)return;
+  rate(+b.dataset.r);
+});
+function rate(r){
+  const c=curCard();if(!c)return;
+  status[c.id]=r;
+  session.done++;
+  if(r===1)session.ok++;else if(r===2)session.vague++;else session.bad++;
+  // 模糊/不会的稍后重新出现（最多补现一次）
+  if(r>1&&!(session.repeat[c.id]>0)){
+    session.repeat[c.id]=1;
+    session.queue.push(c.id);
+  }
+  saveAll();
+  session.idx++;
+  nextCard();
+}
+$('#btnStar').addEventListener('click',()=>{
+  const c=curCard();if(!c)return;
+  if(stars[c.id])delete stars[c.id];else stars[c.id]=1;
+  saveAll();renderCard();
+  toast(stars[c.id]?'已加入收藏':'已取消收藏');
+});
+$('#btnDir').addEventListener('click',()=>{
+  dir=dir==='qa'?'aq':'qa';LS.set('dir',dir);renderCard();
+  toast(dir==='qa'?'问题在前，答案在后':'答案在前，回想问题');
+});
+$('#btnBack').addEventListener('click',()=>{session=null;renderHome();show('vHome')});
+function finish(){
+  document.querySelector('.studyops').style.display='none';
+  $('#rates').classList.remove('show');
+  $('#fcard').style.display='none';
+  $('#sdPager').textContent='';
+  $('#finishBox').style.display='block';
+  $('#finStats').innerHTML=`本轮共 <b>${session.total}</b> 张：记住 ${session.ok} · 模糊 ${session.vague} · 不会 ${session.bad}<br>模糊和不会的卡片已安排再次出现`;
+}
+$('#btnAgain').addEventListener('click',()=>startSession({shuffle:true,pool:poolMode==='all'?'all':poolMode}));
+$('#btnFinHome').addEventListener('click',()=>{session=null;renderHome();show('vHome')});
+
+/* ================= 浏览 ================= */
+let browCi=0,expandAll=false;
+function openBrowse(ci){
+  browCi=ci;
+  const sel=$('#browSel');sel.innerHTML='';
+  DATA.forEach((ch,i)=>{
+    const o=document.createElement('option');o.value=i;o.textContent=ch.t;
+    sel.appendChild(o);
+  });
+  sel.value=ci;
+  renderBrowse();
+  show('vBrowse');
+}
+function renderBrowse(){
+  const ch=DATA[browCi];
+  const list=$('#browList');list.innerHTML='';
+  ch.c.forEach(c=>{
+    const isM=!!c.m;
+    const el=document.createElement('div');
+    el.className='item';
+    const ans=Array.isArray(c.a)
+      ?'<ul class="answer-list">'+c.a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'
+      :esc(c.a);
+    el.innerHTML=`
+      <div class="qrow">
+        <span class="status s${status[c.id]||0}"></span>
+        <span class="typ ${isM?'multi':''}">${isM?'多选':'帽子'}</span>
+        <div class="q">${esc(c.q)}</div>
+        <span class="star ${stars[c.id]?'on':''}">${stars[c.id]?'★':'☆'}</span>
+      </div>
+      <div class="ans">${ans}</div>`;
+    el.querySelector('.qrow').addEventListener('click',e=>{
+      if(e.target.classList.contains('star'))return;
+      el.classList.toggle('open');
+    });
+    el.querySelector('.star').addEventListener('click',()=>{
+      if(stars[c.id])delete stars[c.id];else stars[c.id]=1;
+      saveAll();renderBrowse();
+    });
+    if(expandAll)el.classList.add('open');
+    list.appendChild(el);
+  });
+}
+$('#browSel').addEventListener('change',e=>{browCi=+e.target.value;renderBrowse()});
+$('#btnExpandAll').addEventListener('click',()=>{expandAll=!expandAll;renderBrowse()});
+
+/* ================= 搜索 ================= */
+function esc(s){return String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
+$('#btnSearch').addEventListener('click',()=>{
+  $('#srchOverlay').classList.add('show');
+  setTimeout(()=>$('#srchInput').focus(),50);
+});
+$('#srchClose').addEventListener('click',()=>$('#srchOverlay').classList.remove('show'));
+$('#srchOverlay').addEventListener('click',e=>{if(e.target.id==='srchOverlay')$('#srchOverlay').classList.remove('show')});
+$('#srchInput').addEventListener('input',e=>{
+  const kw=e.target.value.trim();
+  const res=$('#srchRes');
+  if(!kw){res.innerHTML='<div class="empty">输入关键词搜索全部卡片</div>';return}
+  const hits=ALL.filter(c=>(c.q+ (Array.isArray(c.a)?c.a.join(''):c.a)).toLowerCase().includes(kw.toLowerCase()));
+  if(!hits.length){res.innerHTML='<div class="empty">没有找到相关卡片</div>';return}
+  res.innerHTML='';
+  hits.slice(0,60).forEach(c=>{
+    const isM=!!c.m;
+    const ci=ALL.indexOf(c);
+    const chap=DATA.find(ch=>ch.c.includes(c));
+    const el=document.createElement('div');
+    el.className='item';
+    const ans=Array.isArray(c.a)
+      ?'<ul>'+c.a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'
+      :esc(c.a);
+    el.innerHTML=`
+      <div class="qrow">
+        <span class="typ ${isM?'multi':''}">${isM?'多选':'帽子'}</span>
+        <div class="q">${esc(c.q)}</div>
+        <span class="star ${stars[c.id]?'on':''}">${stars[c.id]?'★':'☆'}</span>
+      </div>
+      <div class="ans" style="font-size:12px;color:var(--ink-2);margin-top:6px">${esc(chap?chap.t:'')}</div>
+      <div class="ans">${ans}</div>`;
+    el.querySelector('.qrow').addEventListener('click',e=>{
+      if(e.target.classList.contains('star'))return;
+      el.querySelectorAll('.ans').forEach(a=>a.style.display=a.style.display==='block'?'none':'block');
+    });
+    el.querySelector('.star').addEventListener('click',()=>{
+      if(stars[c.id])delete stars[c.id];else stars[c.id]=1;
+      saveAll();e.target.classList.toggle('on');
+    });
+    res.appendChild(el);
+  });
+  if(hits.length>60){
+    const m=document.createElement('div');m.className='empty';
+    m.textContent=`共 ${hits.length} 条，仅显示前 60 条`;
+    res.appendChild(m);
+  }
+});
+
+/* ================= misc ================= */
+$('#btnHome').addEventListener('click',()=>{session=null;renderHome();show('vHome')});
+let toastTimer=null;
+function toast(msg){
+  const t=$('#toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),1800);
+}
+document.addEventListener('keydown',e=>{
+  if($('#vStudy').classList.contains('active')&&session){
+    if(e.code==='Space'){e.preventDefault();flip()}
+    else if(e.key==='1'&&!$('#btnFlip').disabled===false){}
+    if(['1','2','3'].includes(e.key)&&$('#fcard').classList.contains('flipped'))rate(+e.key);
+    else if(e.key==='Enter'&&$('#fcard').classList.contains('flipped'))rate(1);
+  }
+  if(e.key==='Escape'){$('#srchOverlay').classList.remove('show');$('#cloudOverlay').classList.remove('show')}
+});
+
+/* ================= 云同步 (Supabase) ================= */
+const DEFAULT_CLOUD={url:'https://vfxfchaytstxqvqrslos.supabase.co',key:'sb_publishable_kKGCmUFofGJrCei3p7tHFg_jWH0r6eb'};
+let cloud={url:DEFAULT_CLOUD.url,key:DEFAULT_CLOUD.key,syncKey:''};
+let cloudEnabled=false,lastSyncAt=null,cloudTimer=null;
+(function(){
+  const c=LS.get('cloud',null);
+  if(c&&c.url&&c.key&&c.syncKey){cloud=c;cloudEnabled=true;updateCloudDot()}
+})();
+function updateCloudDot(){$('#btnCloud').style.color=cloudEnabled?'#2e7d32':''}
+function cloudHeaders(){return {'apikey':cloud.key,'Authorization':'Bearer '+cloud.key,'Content-Type':'application/json'}}
+function genSyncKey(){
+  const a='ABCDEFGHJKMNPQRSTWXYZ23456789',arr=new Uint8Array(20);
+  crypto.getRandomValues(arr);
+  let s='';for(let i=0;i<20;i++)s+=a[arr[i]%a.length];
+  return s.match(/.{1,5}/g).join('-');
+}
+function cloudPayload(){return {sync_key:cloud.syncKey,data:{status:status,stars:stars,dir:dir},updated_at:new Date().toISOString()}}
+function setCloudStatus(msg,cls){
+  const el=$('#cloudStatus');el.textContent=msg;el.className='cloudstatus'+(cls?' '+cls:'');
+}
+async function cloudPush(){
+  if(!cloudEnabled)return;
+  try{
+    const r=await fetch(cloud.url.replace(/\/$/,'')+'/rest/v1/progress',{
+      method:'POST',
+      headers:{...cloudHeaders(),'Prefer':'resolution=merge-duplicates,return=minimal'},
+      body:JSON.stringify(cloudPayload())
+    });
+    if(r.ok){lastSyncAt=Date.now();setCloudStatus('已同步到云端 '+new Date().toLocaleString(),'ok')}
+    else{setCloudStatus('同步失败：HTTP '+r.status+'（请检查地址、密钥，以及是否已建表）','err')}
+  }catch(e){setCloudStatus('同步失败：'+e.message,'err')}
+}
+function scheduleCloudPush(){
+  if(!cloudEnabled)return;
+  clearTimeout(cloudTimer);
+  cloudTimer=setTimeout(cloudPush,800);
+}
+async function cloudPull(){
+  if(!cloudEnabled)return;
+  try{
+    const r=await fetch(cloud.url.replace(/\/$/,'')+'/rest/v1/progress?sync_key=eq.'+encodeURIComponent(cloud.syncKey),{
+      method:'GET',headers:cloudHeaders()
+    });
+    if(!r.ok){setCloudStatus('拉取失败：HTTP '+r.status,'err');return}
+    const rows=await r.json();
+    if(Array.isArray(rows)&&rows.length&&rows[0].data){
+      const d=rows[0].data||{};
+      if(d.status&&typeof d.status==='object')status=d.status;
+      if(d.stars&&typeof d.stars==='object')stars=d.stars;
+      if(d.dir)dir=d.dir;
+      LS.set('status',status);LS.set('stars',stars);LS.set('dir',dir);
+      renderHome();
+      setCloudStatus('已从云端拉取 '+new Date().toLocaleString(),'ok');
+    }else{
+      setCloudStatus('云端暂无数据，已用本地数据初始化');
+      await cloudPush();
+    }
+  }catch(e){setCloudStatus('拉取失败：'+e.message,'err')}
+}
+function openCloud(){
+  $('#cloudUrl').value=cloud.url||'';
+  $('#cloudKey').value=cloud.key||'';
+  $('#cloudSyncKey').value=cloud.syncKey||'';
+  setCloudStatus(cloudEnabled?'云同步已启用'+(lastSyncAt?('，上次同步 '+new Date(lastSyncAt).toLocaleString()):''):'未启用');
+  $('#cloudOverlay').classList.add('show');
+}
+$('#btnCloud').addEventListener('click',openCloud);
+$('#cloudClose').addEventListener('click',()=>$('#cloudOverlay').classList.remove('show'));
+$('#cloudOverlay').addEventListener('click',e=>{if(e.target.id==='cloudOverlay')$('#cloudOverlay').classList.remove('show')});
+$('#cloudGen').addEventListener('click',()=>{$('#cloudSyncKey').value=genSyncKey()});
+$('#cloudSave').addEventListener('click',async()=>{
+  const url=$('#cloudUrl').value.trim(),key=$('#cloudKey').value.trim(),syncKey=$('#cloudSyncKey').value.trim();
+  if(!url||!key||!syncKey){setCloudStatus('请填写完整：地址、密钥、同步码','err');return}
+  cloud={url,key,syncKey};cloudEnabled=true;
+  LS.set('cloud',cloud);updateCloudDot();
+  setCloudStatus('已保存，正在同步…');
+  await cloudPush();
+});
+$('#cloudNow').addEventListener('click',async()=>{
+  if(!cloudEnabled){setCloudStatus('请先在上方填写配置并「保存并启用」','err');return}
+  setCloudStatus('正在同步…');
+  await cloudPull();
+});
+$('#cloudOff').addEventListener('click',()=>{
+  cloudEnabled=false;cloud={url:'',key:'',syncKey:''};
+  LS.set('cloud',null);updateCloudDot();
+  $('#cloudUrl').value='';$('#cloudKey').value='';$('#cloudSyncKey').value='';
+  setCloudStatus('已关闭云同步（本地数据保留）');
+});
+if(cloudEnabled)setTimeout(cloudPull,600);
+
+/* ================= 闯关模式（多邻国风格） ================= */
+const HAT=ALL.filter(c=>!Array.isArray(c.a));
+let quiz=null,quizLock=false,audioCtx=null;
+function beep(freq,dur,type,vol){
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type=type||'sine';o.frequency.value=freq;o.connect(g);g.connect(audioCtx.destination);
+    g.gain.setValueAtTime(vol||0.15,audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+dur);
+    o.start();o.stop(audioCtx.currentTime+dur);
+  }catch(e){}
+}
+function sndOk(){beep(660,0.12);setTimeout(()=>beep(880,0.16),90)}
+function sndNo(){beep(200,0.28,'square',0.1)}
+function startQuiz(pool){
+  const cards=poolFilter(pool||'all').filter(c=>!Array.isArray(c.a));
+  if(!cards.length){toast('该分组暂无帽子题可闯关，先用「学习」记忆一下吧');return}
+  const q=cards.slice().sort(()=>Math.random()-.5).slice(0,20);
+  quiz={queue:q.map(c=>c.id),idx:0,hp:3,streak:0,best:0,xp:0,correct:0,total:q.length};
+  quizLock=false;
+  $('#quizFinish').style.display='none';
+  show('vQuiz');
+  renderQuiz();
+}
+function curQuizCard(){return quiz?ALL.find(c=>c.id===quiz.queue[quiz.idx]):null}
+function makeOptions(correct){
+  const opts=[correct],pool=HAT.filter(c=>c.a!==correct).map(c=>c.a);
+  while(opts.length<4&&pool.length){
+    const i=Math.floor(Math.random()*pool.length);
+    if(!opts.includes(pool[i]))opts.push(pool[i]);
+    pool.splice(i,1);
+  }
+  return opts.sort(()=>Math.random()-.5);
+}
+function updateQuizHud(){
+  $('#quizStreak').textContent='🔥 '+quiz.streak;
+  $('#quizStreak').className='qstat streak'+(quiz.streak>=3?' fire':'');
+  $('#quizHp').textContent='❤️'.repeat(quiz.hp)+'🖤'.repeat(Math.max(0,3-quiz.hp));
+  $('#quizXp').textContent='⭐ '+quiz.xp;
+}
+function setMascot(s){$('#mascot').className='mascot'+(s==='happy'?' happy':s==='sad'?' sad':'')}
+function renderQuiz(){
+  const c=curQuizCard();
+  if(!c){finishQuiz();return}
+  $('#quizQ').textContent=c.q;
+  $('#quizBar').style.width=(quiz.idx/quiz.total*100)+'%';
+  updateQuizHud();
+  const box=$('#quizOpts');box.innerHTML='';
+  makeOptions(c.a).forEach((o,i)=>{
+    const b=document.createElement('button');
+    b.innerHTML='<span class="idx">'+(i+1)+'</span>'+esc(o);
+    b.dataset.ok=o===c.a?'1':'0';
+    b.onclick=()=>answerQuiz(o===c.a,b,box,c);
+    box.appendChild(b);
+  });
+  $('#quizFb').className='qfeedback';
+  setMascot('normal');
+}
+function pickPraise(){
+  const p=['太棒了！','继续保持！','漂亮！','很厉害！','满分节奏！','记忆力超群！'];
+  return p[Math.floor(Math.random()*p.length)];
+}
+function answerQuiz(correct,btn,box,c){
+  if(quizLock)return;
+  quizLock=true;
+  box.querySelectorAll('button').forEach(b=>b.disabled=true);
+  if(correct){
+    quiz.streak++;quiz.best=Math.max(quiz.best,quiz.streak);quiz.correct++;
+    const gain=10+(quiz.streak>=3?5:0);quiz.xp+=gain;
+    btn.classList.add('correct');sndOk();setMascot('happy');
+    $('#quizFb').className='qfeedback good show';
+    $('#quizFb').innerHTML='✅ '+pickPraise()+' <b>+'+gain+' XP</b>';
+    status[c.id]=1;
+  }else{
+    quiz.hp--;quiz.streak=0;
+    btn.classList.add('wrong');
+    box.querySelectorAll('button').forEach(b=>{if(b.dataset.ok==='1')b.classList.add('reveal')});
+    sndNo();setMascot('sad');
+    $('#quizFb').className='qfeedback bad show';
+    $('#quizFb').innerHTML='❌ 正确答案：<b>'+esc(c.a)+'</b>';
+    status[c.id]=3;
+  }
+  saveAll();updateQuizHud();
+  setTimeout(()=>{
+    if(quiz.hp<=0)finishQuiz();
+    else{quiz.idx++;quizLock=false;renderQuiz()}
+  },correct?900:1700);
+}
+function finishQuiz(){
+  $('#quizFb').className='qfeedback';
+  $('#quizFinish').style.display='block';
+  const acc=quiz.total?Math.round(quiz.correct/quiz.total*100):0;
+  $('#quizResult').innerHTML='答对 <b>'+quiz.correct+'</b>/'+quiz.total+' · 最高连击 🔥'+quiz.best+' · 获得 ⭐'+quiz.xp+' XP'+(quiz.hp<=0?'<br>爱心用完啦，再来一次吧':'');
+}
+$('#btnQuiz').addEventListener('click',()=>startQuiz(poolMode));
+$('#quizBack').addEventListener('click',()=>{quiz=null;renderHome();show('vHome')});
+$('#quizAgain').addEventListener('click',()=>startQuiz(poolMode));
+$('#quizHome').addEventListener('click',()=>{quiz=null;renderHome();show('vHome')});
+document.addEventListener('keydown',e=>{
+  if($('#vQuiz').classList.contains('active')&&quiz&&!quizLock){
+    if(['1','2','3','4'].includes(e.key)){
+      const b=$('#quizOpts').querySelectorAll('button')[+e.key-1];
+      if(b)b.click();
+    }
+  }
+});
+
+renderHome();
+</script>
+</body>
+</html>
