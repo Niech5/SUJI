@@ -102,17 +102,19 @@ button{font-family:inherit;border:none;background:none;cursor:pointer;color:inhe
 .studyhead .info .c{font-size:12px;color:var(--ink-2)}
 .pager{font-size:13px;color:var(--ink-2);font-variant-numeric:tabular-nums}
 .flipwrap{perspective:1200px;margin:6px 0 14px}
-.fcard{
-  position:relative;width:100%;min-height:300px;transform-style:preserve-3d;
-  transition:transform .5s cubic-bezier(.4,.2,.2,1);
+.fcard{position:relative;width:100%;transform-origin:50% 50%}
+.fcard.flipin{animation:cardin .3s cubic-bezier(.4,.2,.2,1)}
+@keyframes cardin{
+  from{opacity:.35;transform:rotateY(-10deg) scale(.99)}
+  to{opacity:1;transform:none}
 }
-.fcard.flipped{transform:rotateY(180deg)}
 .face{
-  position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  display:none;min-height:200px;
   border-radius:var(--radius);border:1px solid var(--line);box-shadow:var(--shadow);
-  background:var(--card);display:flex;flex-direction:column;
+  background:var(--card);flex-direction:column;
 }
-.face.back{transform:rotateY(180deg)}
+.fcard:not(.flipped) .face.front{display:flex}
+.fcard.flipped .face.back{display:flex}
 .face .tag{
   margin:16px 16px 0;align-self:flex-start;padding:3px 10px;border-radius:999px;
   font-size:11px;font-weight:600;letter-spacing:1px;
@@ -980,7 +982,7 @@ function renderCard(){
   const back=qa?c.a:c.q;
   const bkA=$('#bkA');
   if(Array.isArray(back)){
-    bkA.className='a answer-list';
+    bkA.className='a answer-list'+(back.join('').length>110?' long':'');
     bkA.innerHTML=back.map(x=>'<li>'+esc(x)+'</li>').join('');
   }else{
     bkA.className='a'+(back.length>90?' long':'');
@@ -993,9 +995,11 @@ function renderCard(){
   $('#btnStar').textContent=stars[c.id]?'★':'☆';
   $('#btnStar').style.color=stars[c.id]?'#d4a017':'';
   $('#fcard').classList.remove('flipped');
+  $('#fcard').classList.remove('flipin');
   $('#btnFlip').disabled=false;
   $('#btnFlip').textContent='翻面看答案';
   $('#rates').classList.remove('show');
+  window.scrollTo({top:0,behavior:'smooth'});
 }
 function nextCard(){
   if(!session)return;
@@ -1006,9 +1010,15 @@ function flip(){
   const f=$('#fcard');
   f.classList.toggle('flipped');
   const isBack=f.classList.contains('flipped');
+  f.classList.remove('flipin');
+  void f.offsetWidth;
+  f.classList.add('flipin');
   $('#btnFlip').disabled=isBack;
   $('#btnFlip').textContent=isBack?'已翻面，请自评':'翻面看答案';
   $('#rates').classList.toggle('show',isBack);
+  if(isBack&&window.innerWidth<600){
+    setTimeout(()=>{const r=$('#rates');if(r)r.scrollIntoView({block:'nearest',behavior:'smooth'})},60);
+  }
 }
 $('#btnFlip').addEventListener('click',flip);
 $('#fcard').addEventListener('click',flip);
@@ -1016,8 +1026,11 @@ $('#rates').addEventListener('click',e=>{
   const b=e.target.closest('button[data-r]');if(!b)return;
   rate(+b.dataset.r);
 });
+let ratingLock=false;
 function rate(r){
+  if(ratingLock)return;
   const c=curCard();if(!c)return;
+  ratingLock=true;setTimeout(()=>{ratingLock=false},150);
   status[c.id]=r;
   session.done++;
   if(r===1)session.ok++;else if(r===2)session.vague++;else session.bad++;
